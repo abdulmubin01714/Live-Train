@@ -3,6 +3,8 @@ on: workflow_dispatch
 jobs:
   apk:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
@@ -24,7 +26,7 @@ jobs:
           android {
             namespace 'app.trip.live'
             compileSdk 34
-            defaultConfig { applicationId 'app.trip.live'; minSdk 26; targetSdk 34; versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger() + 10); versionName '4.0' }
+            defaultConfig { applicationId 'app.trip.live'; minSdk 26; targetSdk 34; versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger() + 10); versionName(((System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger() + 10).toString()) }
             signingConfigs { fixed { storeFile file('key.p12'); storeType 'pkcs12'; storePassword System.getenv('KEY_PASS'); keyAlias 'triplive'; keyPassword System.getenv('KEY_PASS') } }
             buildTypes { debug { signingConfig signingConfigs.fixed } }
           }
@@ -130,6 +132,9 @@ jobs:
               @JavascriptInterface public String watchName() { return WatchService.prefs(this).getString("name", ""); }
               @JavascriptInterface public void watchOff() {
                 startService(new Intent(this, WatchService.class).setAction("stop"));
+              }
+              @JavascriptInterface public int appVersion() {
+                try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionCode; } catch (Exception e) { return 0; }
               }
               @JavascriptInterface public String autoName() { return Sched.prefs(this).getString("name", ""); }
             @JavascriptInterface public void autoOff() {
@@ -418,3 +423,10 @@ jobs:
         with:
           name: trip-live-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          F=android/app/build/outputs/apk/debug/app-debug.apk
+          V=v$((GITHUB_RUN_NUMBER + 10))
+          gh release create "$V" "$F" --repo "$GITHUB_REPOSITORY" --title "Trip Live $V" --notes "Trip Live app" || gh release upload "$V" "$F" --repo "$GITHUB_REPOSITORY" --clobber
