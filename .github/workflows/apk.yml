@@ -43,7 +43,7 @@ jobs:
             <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
             <uses-permission android:name="android.permission.USE_EXACT_ALARM"/>
             <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32"/>
-            <application android:label="Trip Live" android:theme="@android:style/Theme.DeviceDefault.Light.NoActionBar">
+            <application android:icon="@drawable/icon" android:label="Trip Live" android:theme="@android:style/Theme.DeviceDefault.Light.NoActionBar">
               <activity android:name=".MainActivity" android:exported="true" android:configChanges="orientation|screenSize|keyboardHidden">
                 <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
               </activity>
@@ -408,6 +408,42 @@ jobs:
               io.shutdown();
             }
           }
+          EOF
+          mkdir -p $P/res/drawable
+          base64 -d > $P/res/drawable/icon.png <<'EOF'
+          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
+          8h0eBIsAAAAASUVORK5CYII=
           EOF
       - name: Signing key
         env:
